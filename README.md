@@ -1,191 +1,178 @@
 # Next-Gen Touch Typing
 
-A high-performance, local-first web app for touch typing, code practice, and overspeed training.
+A local-first web app for deliberate touch typing practice — standard tests, baseline measurement, overspeed training, and (coming soon) code typing.
 
-The long-term goal is to help typists break through the “OK Plateau” with fast feedback, honest analytics, and training modes based on deliberate motor practice. The app is intended to be easy to clone from GitHub and run locally with minimal setup.
+Built with **SolidJS** and **Vite** for low-latency keystroke feedback. Everything runs in your browser after a simple setup. No account required. Scores and settings are stored on your machine.
 
-> Current status: planning docs only. The runnable app has not been scaffolded yet.
+---
 
-## Vision
+## Features
 
-Next-Gen Touch Typing is a browser-based typing trainer focused on:
+### Standard typing (home page)
 
-- Ultra-low-latency typing feedback
-- Clean, distraction-free practice sessions
-- Skill baselines through an orientation test
-- Standard prose typing tests with fair analytics
-- VS Code-inspired code typing practice
-- “Force Push” overspeed intervals at 115%+ of baseline speed
-- Soft, customizable themes driven by CSS variables
-- Local personal leaderboards, with optional global leaderboards later
+Monkeytype-style prose tests with live metrics:
 
-## Product Principles
+- **Timed tests** — 15, 30, 60, or 120 seconds with continuously loading words
+- **Word-count tests** — 10, 25, 50, or 100 words
+- **Quote tests** — fixed passages
+- Live **WPM**, **accuracy**, and **countdown timer** (`mm:ss`)
+- Character-level correct / error highlighting
+- **Shadow cursor** — races ahead at your target speed so you can practice beating a pace
+- **Zen mode** — stats fade while you type (timer stays visible in timed tests)
+- Configurable **caret style**, **font size**, and **word layout** (paragraph or single line)
 
-- **Web app first:** This project is not a desktop-first app. It should run as a normal local web app after cloning the repo.
-- **Easy to launch:** The eventual goal is one or two simple scripts, ideally double-clickable on Windows/macOS/Linux.
-- **Local-first:** The app should work offline for practice, analytics, themes, and personal score history.
-- **Performance before spectacle:** Typing feedback must stay responsive even at very high speeds.
-- **Fair metrics:** Scores should be separated by mode, duration, text type, and difficulty.
-- **Solo-dev friendly:** MVP scope should stay narrow enough to build, test, and polish.
+### Orientation test
 
-## Planned Tech Stack
+A 60-second baseline test that measures your comfortable speed and accuracy. Results are saved locally and used for Force Push targets and the shadow cursor.
 
-The current preferred stack is:
+### Test history
 
-- **Frontend:** SolidJS
-- **Build Tool:** Vite
-- **Language:** TypeScript
-- **Editor Engine:** CodeMirror 6 for coding mode
-- **Styling:** CSS custom properties mapped from JSON themes
-- **Local Storage:** IndexedDB or SQLite-in-browser option to be decided
-- **Optional Hosted Backend:** Redis Sorted Sets for global leaderboards
+Personal run history stored in `localStorage`, filterable by mode, with a full history page.
 
-Tauri may be considered later as an optional wrapper, but the primary product direction is a web app, not a desktop application.
+### Settings
 
-## Core Modes
+- Themes: **Catppuccin**, **Nord**, **Dracula**
+- Typing appearance: font size, caret style, word layout
+- Target speed: custom WPM or orientation baseline
+- Behavior: zen mode, live stats toggle
 
-### Orientation Test
+### Code mode (preview)
 
-The first-run baseline test should estimate the user’s comfortable speed and accuracy. This baseline will guide difficulty, pacing, and Force Push targets.
+VS Code-inspired layout shell. Interactive typing with CodeMirror is planned next.
 
-Tracked metrics:
+### Force Push (preview)
 
-- Raw WPM
-- Net WPM
-- Accuracy
-- Error rate
-- Inter-keystroke timing
-- Weak characters, bigrams, and transitions
+Overspeed training page with baseline-based target preview. Full burst sessions are planned next.
 
-### Standard Typing Mode
+---
 
-Standard mode focuses on prose typing with multiple test formats:
+## Quick start
 
-- Timed tests
-- Word-count tests
-- Quote or paragraph tests
-- Difficulty-tagged text
-- Fair score separation by mode and length
+### Requirements
 
-### Coding Mode
+- [Node.js](https://nodejs.org/) **20 or newer**
 
-Coding mode should feel closer to practicing inside an editor than typing plain text.
+### Easiest way (Windows)
 
-Planned behavior:
+Double-click **`Open Typing App.bat`**
 
-- CodeMirror 6 editor surface
-- Syntax-highlighted target snippets
-- Ghost text overlay
-- Sequential typing validation
-- Blocked arbitrary cursor clicks
-- Auto-indentation behavior
-- Language presets for Python, C, C++, Java, and JavaScript
+The script installs dependencies if needed, starts the dev server, and opens the app in your browser.
 
-### Force Push Mode
+### Manual setup
 
-Force Push is the overspeed training mode.
-
-The user types short bursts faster than their current comfortable baseline, usually around 115% to 125% of recent speed. During bursts, errors are allowed without harsh penalty so the user can push speed and expose hidden bottlenecks.
-
-Planned session structure:
-
-- Warm-up
-- Overspeed bursts
-- Recovery intervals
-- Cool-down
-- Post-session weak-pattern report
-
-## Analytics
-
-The analytics system should avoid mixing incomparable results. Scores should be grouped by:
-
-- Mode
-- Test duration or word count
-- Content type
-- Difficulty tier
-- Language, for code tests
-- Input settings
-
-Planned insights:
-
-- Raw WPM and Net WPM
-- Accuracy
-- Character-level errors
-- Weak bigrams and trigrams
-- Speed variance
-- Pre-error timing spikes
-- Best scores vs recent moving average
-
-## Theming
-
-Themes should be powered by semantic CSS variables on `:root`.
-
-Example variable targets:
-
-```css
-:root {
-  --bg-color: #1e1e2e;
-  --main-color: #cdd6f4;
-  --caret-color: #f38ba8;
-  --sub-color: #6c7086;
-  --error-color: #f38ba8;
-  --panel-bg-color: #181825;
-}
+```bash
+git clone <your-repo-url>
+cd "Next-Gen Touch Typing"
+npm install
+npm run dev
 ```
 
-Theme JSON should map cleanly to these variables so themes can be imported, exported, and swapped instantly.
+Open **http://127.0.0.1:5173/** in your browser.
 
-Initial theme inspirations:
+### Other launch scripts
 
-- Catppuccin
-- Nord
-- Dracula
-- Soft custom pastel palettes
+| Platform      | Script              |
+|---------------|---------------------|
+| Windows       | `run-app.bat`       |
+| macOS / Linux | `sh run-app.sh`     |
 
-## Leaderboards
+These also install dependencies when `node_modules` is missing, then start the server.
 
-The MVP should support a local personal leaderboard first. This means the user can compete against their own previous records even without an internet connection.
+### Production build
 
-Global leaderboards can be added later with a hosted backend. Redis Sorted Sets are the preferred model for that future version because they support fast score updates and rank lookups.
+```bash
+npm run build
+npm run preview
+```
 
-## Intended Repository Experience
+Output goes to the `dist/` folder.
 
-The final repository should be easy for a non-expert to run.
+---
 
-Planned launch options:
+## How to use
 
-- `npm install` then `npm run dev` for developers
-- A Windows double-click script such as `run-app.bat`
-- A macOS/Linux script such as `run-app.sh`
-- Clear troubleshooting notes for missing Node.js or blocked ports
+1. Open the app — standard typing is on the **home page**.
+2. **Click the test area** to focus before typing (the background blurs until you do).
+3. Choose a **format** (time / words / quote) and start typing — the timer begins on your first keystroke.
+4. Use **Tab** to restart the same text, or **Ctrl+Enter** for a new test.
+5. Visit **Orientation** to set your baseline, **Settings** to customize the UI, and **History** to review past runs.
 
-## MVP Scope
+### Routes
 
-The first MVP should include:
+| Path            | Description                          |
+|-----------------|--------------------------------------|
+| `/`             | Home + standard typing               |
+| `/orientation`  | 60s baseline test                    |
+| `/force-push`   | Overspeed training (preview)         |
+| `/code`         | Code typing (preview)                |
+| `/history`      | Full test history                    |
+| `/settings`     | Themes and preferences               |
 
-- SolidJS app scaffold
-- Zen typing canvas
-- Basic orientation test
-- Standard prose typing mode
-- Local analytics and personal history
-- CSS-variable theme engine
-- A few built-in pastel themes
-- First-pass Force Push mode
+---
 
-The MVP should not initially require:
+## Tech stack
 
-- User accounts
-- Hosted servers
-- Global leaderboards
-- Tauri packaging
-- Full code editor parity with VS Code
-- Complex generated training plans
+| Layer        | Choice                          |
+|--------------|---------------------------------|
+| UI           | SolidJS                         |
+| Routing      | `@solidjs/router`               |
+| Build        | Vite + TypeScript               |
+| Styling      | CSS custom properties (themes)  |
+| Storage      | `localStorage` (client-side)    |
+| Code editor  | CodeMirror 6 (planned)          |
 
-## Development Notes
+---
 
-Two project docs should be kept updated:
+## Project structure
 
-- `README.md` explains the app for users, contributors, and GitHub visitors.
-- `PROGRESS.md` tracks the working plan, decisions, current progress, and remaining tasks.
+```
+├── src/
+│   ├── components/     # Typing test, layouts, config bar, history
+│   ├── lib/            # Themes, settings, storage, typing engine
+│   ├── pages/          # Route pages (home, orientation, code, …)
+│   ├── App.tsx         # Router setup
+│   └── styles.css      # Global styles
+├── Open Typing App.bat # Windows one-click launcher
+├── run-app.bat         # Windows dev launcher
+├── run-app.sh          # macOS / Linux dev launcher
+├── PROGRESS.md         # Development roadmap and status
+└── README.md           # This file
+```
 
-If a major product or technical decision is ambiguous, pause and ask before implementing.
+---
+
+## Troubleshooting
+
+**Node.js not found**  
+Install Node.js 20+ from [nodejs.org](https://nodejs.org/) and restart your terminal.
+
+**Port 5173 already in use**  
+Stop the other process using that port, or change the port in `vite.config.ts`.
+
+**Browser does not open automatically**  
+Start the app with `npm run dev` and open http://127.0.0.1:5173/ manually.
+
+**Scores disappeared**  
+Data lives in browser `localStorage`. Clearing site data for this origin will remove history and settings.
+
+---
+
+## Roadmap
+
+Work in progress — see [`PROGRESS.md`](PROGRESS.md) for detailed status.
+
+- [x] Standard typing with timed / words / quote formats
+- [x] Orientation baseline test
+- [x] Local test history
+- [x] Themes and settings
+- [x] Shadow cursor / target speed
+- [ ] Force Push burst sessions
+- [ ] CodeMirror code typing mode
+- [ ] Weak-character and bigram analytics
+- [ ] Optional global leaderboards
+
+---
+
+## License
+
+No license file is included yet. Add one before publishing if you plan to open-source the project.
